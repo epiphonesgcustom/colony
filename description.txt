@@ -1,0 +1,60 @@
+The Colony Islands — full walkthrough
+======================================
+
+1. Go to the field with the dead man (scene 1). Pick up the handkerchief.
+
+2. Enter the cave (scene 2). Show the handkerchief to the snake. The snake
+   spits on it, turning it into a poisoned handkerchief.
+
+3. Go to the house exterior (scene 3). Read the postbox — it belongs to a
+   Mr Nelsson. Pick up the shovel.
+
+4. Enter the house (scene 4). Pick up the needle and thread from the table.
+   Use the knife on the painting to work it loose from the wall.
+
+5. The scroll behind the painting reads:
+   "You need to be brave to search for my grave."
+
+6. Go to the graveyard (scene 6, left of the house exterior).
+   Read the gravestones. Use the shovel on Herman Nelsson's grave to dig it up.
+   The shovel is consumed.
+
+7. Enter the open grave (scene 7). Pick up the cross.
+
+8. Go to the ancient ruins (scene 9). Pick up the torch. Pick up the knife
+   (if not already carried).
+
+9. Go back to the field with the dead man (scene 1). Use the unlit torch on
+   the campfire to light it.
+
+10. Go to the field with the tree (scene 8). Use the lit torch on the beehive
+    to smoke out the bees. The torch is consumed.
+    Take the honey from the open beehive.
+
+11. Combine the poisoned handkerchief with the honey (click one, then click
+    the other in the inventory). This creates poisoned honey. The handkerchief
+    is consumed.
+
+12. Go to the bear field (scene 10). Give the poisoned honey to the bear.
+    The bear eats it and dies. The honey is consumed.
+    Use the knife on the dead bear to skin it and obtain the bear skin.
+
+13. Combine the bear skin with the needle and thread (in inventory) to make
+    warm bear clothes. The needle and thread are consumed.
+
+14. Go to the base of the mountain (scene 11). The path upward is blocked by
+    cold — you need warm clothes to proceed.
+    With the bear clothes in your inventory, take the path up.
+
+15. At the top of the mountain (scene 12), use the cross on the magical spring.
+    The cross is transformed into a glowing sacred cross. The island is saved.
+
+
+Notes
+-----
+- You cannot enter the mountain path without bear clothes in your inventory.
+- The bear will reject plain honey — it must be poisoned first.
+- The painting in the house cannot be moved by hand — use the knife.
+- The torch is consumed when used on the beehive and cannot be relit.
+- The shovel is consumed when used to dig the grave.
+- The poisoned handkerchief is consumed when combined with the honey.

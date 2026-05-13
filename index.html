@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>The Colony Islands</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="portrait-warning">
+    <div id="portrait-warning-inner">
+      <div id="portrait-icon"></div>
+      <p>Rotate your device to play</p>
+    </div>
+  </div>
+
+  <div id="game-wrapper">
+    <div id="game">
+
+      <!-- The scene fills the full game area -->
+      <div id="scene-container">
+        <img id="scene-bg" alt="">
+
+        <!-- Toggle overlays (e.g. man without handkerchief) -->
+        <div id="scene-overlays"></div>
+
+        <!-- Clickable hotspots -->
+        <div id="scene-hotspots"></div>
+
+        <!-- Navigation arrows -->
+        <div id="scene-arrows"></div>
+
+        <!-- Debug hotspot tool (toggle with D key) -->
+        <div id="debug-overlay"></div>
+        <div id="debug-rect"></div>
+        <div id="debug-panel">
+          <div id="debug-header">🎯 HOTSPOT DEBUG  <span id="debug-hint">(drag to mark area)</span></div>
+          <div id="debug-history"></div>
+        </div>
+
+        <!-- Look button — to the right of the inventory bar -->
+        <div id="look-btn">
+          <img src="gfx/sprites/inventory-eye.png" alt="Look">
+        </div>
+
+        <!-- Inventory bar overlaps the bottom of the scene -->
+        <div id="inventory-bar">
+          <img id="inventory-bg" src="gfx/sprites/t-inventory-base.png" alt="">
+          <div id="inventory-slots">
+            <div class="inv-slot"></div>
+            <div class="inv-slot"></div>
+            <div class="inv-slot"></div>
+            <div class="inv-slot"></div>
+            <div class="inv-slot"></div>
+            <div class="inv-slot"></div>
+            <div class="inv-slot"></div>
+            <div class="inv-slot"></div>
+          </div>
+        </div>
+
+        <!-- Dialog / message box sits above the inventory -->
+        <div id="dialog-box">
+          <span id="dialog-text"></span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
