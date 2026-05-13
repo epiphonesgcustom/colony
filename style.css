@@ -15,6 +15,77 @@ body {
   -webkit-user-select: none;
 }
 
+/* ── Loading screen ──────────────────────────────────────── */
+#loading-screen {
+  position: fixed;
+  inset: 0;
+  background: #0d0804;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.6s ease;
+}
+
+#loading-screen.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#loading-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 320px;
+}
+
+#loading-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 22px;
+  color: #c8a84a;
+  letter-spacing: 3px;
+  text-align: center;
+  text-shadow: 0 0 18px rgba(200, 168, 74, 0.4);
+  animation: loadingTitlePulse 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes loadingTitlePulse {
+  from { opacity: 0.7; }
+  to   { opacity: 1.0; }
+}
+
+#loading-bar-wrap {
+  width: 100%;
+  height: 3px;
+  background: rgba(200, 168, 74, 0.15);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+#loading-bar {
+  height: 100%;
+  width: 0%;
+  background: #c8a84a;
+  border-radius: 2px;
+  transition: width 0.2s ease;
+  box-shadow: 0 0 8px rgba(200, 168, 74, 0.6);
+}
+
+#loading-label {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 12px;
+  color: rgba(200, 168, 74, 0.45);
+  letter-spacing: 1px;
+  transition: color 0.4s, font-size 0.4s;
+}
+
+#loading-label.ready {
+  font-size: 15px;
+  color: rgba(200, 168, 74, 0.9);
+  animation: loadingTitlePulse 1.2s ease-in-out infinite alternate;
+}
+
 /* ── Intro sequence ──────────────────────────────────────── */
 #intro-screen {
   position: absolute;
@@ -46,9 +117,9 @@ body {
 
 #intro-title.visible { opacity: 1; }
 
-/* Screen-wide white flicker on the EP flash */
+/* Game-area white flicker on the EP flash */
 #intro-flicker {
-  position: fixed;
+  position: absolute;
   inset: 0;
   background: #fff;
   pointer-events: none;
@@ -66,7 +137,7 @@ body {
 
 /* Central glow burst */
 .ep-glow {
-  position: fixed;
+  position: absolute;
   border-radius: 50%;
   transform: translate(-50%, -50%);
   pointer-events: none;
@@ -90,7 +161,7 @@ body {
 
 /* Shockwave ring */
 .ep-ring {
-  position: fixed;
+  position: absolute;
   border-radius: 50%;
   transform: translate(-50%, -50%);
   pointer-events: none;
@@ -107,7 +178,7 @@ body {
 
 /* Radiating sparks */
 .ep-spark {
-  position: fixed;
+  position: absolute;
   height: 2px;
   width: 0;
   transform-origin: left center;

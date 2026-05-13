@@ -1,0 +1,9 @@
+{
+  "name": "The Colony Islands",
+  "short_name": "Colony Islands",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0d0804",
+  "theme_color": "#0d0804",
+  "start_url": "."
+}

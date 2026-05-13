@@ -16,6 +16,7 @@ Point-and-click adventure game. Pure static HTML/CSS/JS — no server, no build 
 index.html          — HTML skeleton, never needs touching for new scenes
 style.css           — All layout; fixed sizes derived from image dimensions
 game.js             — Engine + all scene/item/hotspot data
+manifest.json       — PWA manifest (standalone launch, landscape lock)
 description.txt     — Full game walkthrough (source of truth for puzzle logic)
 scenes.txt          — One-line description of each scene
 gfx/
@@ -64,6 +65,17 @@ The game is playable on mobile in **landscape orientation**. Portrait mode shows
 | Context menu | `contextmenu` event on `dom.game` calls `preventDefault()` — stops Android long-press menu |
 | Item examine | Right-click still works on desktop; on mobile, select an item then tap the eye button |
 | Dialog text | Font size raised from 15 px to 17 px for legibility at ~0.6× mobile scale |
+| Fullscreen | `requestFullscreen()` called on the "Tap to start" tap — hides the browser toolbar on Android |
+| Orientation lock | `screen.orientation.lock('landscape')` called after entering fullscreen on Android |
+| PWA | `manifest.json` declares `display: standalone, orientation: landscape` — iOS/Android home screen install launches without any browser UI |
+
+### Fullscreen and browser toolbar
+
+The browser toolbar takes up significant screen space on mobile, shrinking the effective viewport and causing the game to scale down too much. Two complementary solutions:
+
+**Fullscreen API (Android Chrome):** The "Tap to start" prompt on the loading screen serves as the required user gesture. `requestFullscreen()` is called on that tap, hiding the toolbar entirely for the play session.
+
+**PWA install (iOS Safari + Android):** `manifest.json` is linked from index.html. When the user adds the game to their home screen (Share → Add to Home Screen on iOS; install prompt on Android), it launches in `standalone` mode with no browser UI at all. This is the most reliable fix for iOS where `requestFullscreen` is not supported in Safari.
 
 ### Touch interaction summary
 
@@ -78,8 +90,6 @@ The game is playable on mobile in **landscape orientation**. Portrait mode shows
 ### Hosting on GitHub Pages
 
 All file paths have been verified case-correct (GitHub Pages runs Linux, which is case-sensitive). The full reference list (52 files across `gfx/scenes/` and `gfx/sprites/`) matches the actual filenames on disk exactly. One orphan file exists on disk but is never loaded: `gfx/scenes/scene4-moved-picture.png`.
-
-The game preloads all scene images before the intro plays — on a slow mobile connection this may take a few seconds with no visible progress indicator.
 
 ---
 
@@ -332,32 +342,44 @@ Defined in `COMBINATIONS` — keys are two item keys sorted alphabetically and j
 
 ---
 
+## Loading screen
+
+A `#loading-screen` div is shown immediately on page load. It displays the game title, a progress bar, and a count as images load.
+
+**Flow:** progress bar fills → label changes to pulsing "Tap to start" → user taps → fullscreen requested → loading screen fades out → intro begins
+
+All images are preloaded before the intro starts — scene backgrounds, toggle overlays, and all intro images (wizard slides, EP logo, Colony Islands title, George card) — preventing mid-sequence flicker on remote hosts.
+
+The "Tap to start" gate is intentional: `requestFullscreen()` requires a user gesture, so the tap satisfies that requirement naturally without adding extra UI.
+
+---
+
 ## Intro sequence
 
 The game opens with a full-screen intro before the first scene fades in.
 
-**Flow:** EP logo flash → Colony Islands title → 5 wizard story slides → George final card → game starts
+**Flow:** EP logo flash → Colony Islands title (~4 s) → 5 wizard story slides → George final card → game starts
 
 ### Scaling
 The entire intro lives inside `#game` (the same 1080×590 div that gets `transform: scale()`), so it scales correctly on all screen sizes including phones. `#intro-screen` uses `position: absolute` (not fixed).
 
-### EP logo flash (`runIntro`)
-- `gfx/scenes/ExtremePower-logo.png` (440 px wide) fades in, then `addEPFlash` fires a burst effect (full-screen flicker, glow, shockwave ring, 8 sparks) centred on the logo
-- The flash elements use `position: fixed` on `document.body` with coordinates from `getBoundingClientRect()` — they correctly follow the visually-scaled logo
-- Logo fades out; Colony Islands title (`gfx/scenes/ColonyIslands.png`) fades in
-- After ~2 s the title fades and `runStorySlides` begins
+### EP logo flash (`runIntro`, `addEPFlash`)
+- `gfx/scenes/ExtremePower-logo.png` (440 px wide) fades in, then `addEPFlash(logo, screen)` fires a burst effect (flicker, glow, shockwave ring, 8 sparks) centred on the logo
+- All flash elements use `position: absolute` and are appended to `#intro-screen` — confined to the 1080×590 game area, not the full viewport
+- Coordinates are converted from screen space to unscaled game space: `(screenX - gameRect.left) / scale`
+- Logo fades out; Colony Islands title (`gfx/scenes/ColonyIslands.png`) fades in for ~4 s then fades out
 
 ### Story slides (`runStorySlides`)
 - Renders inside a `#story-frame` div (1080×590, `position: relative`) centred in `#intro-screen`
 - 5 panels: `gfx/scenes/scene-intro-wizard1.jpg` through `scene-intro-wizard5.jpg`
 - Images use `object-fit: contain` to preserve aspect ratio (black bars if needed)
+- Each slide waits for `img.onload` (or checks `img.complete`) before fading in — prevents re-flash of the previous image on slow/remote connections
 - Each slide fades in its image, then its caption text 1.1 s later
 - **Click anywhere on the frame** to advance; no auto-timer
 - **"Skip intro"** button (bottom-right, `stopPropagation`) jumps straight to the game
-- "click anywhere to continue" hint shown centred at bottom of frame
 
 ### George final card
-- After the 5th slide, the frame swaps in `gfx/scenes/scene-intro-george.png` (`object-fit: contain`) as the background
+- After the 5th slide, the frame swaps in `gfx/scenes/scene-intro-george.png` (`object-fit: contain`) — also guarded by `onload`/`complete` before fade-in
 - "George. That's you." text fades in over a semi-transparent dark overlay for readability
 - **Click anywhere** to continue (hint reads "click anywhere to start"); no auto-timer
 - On click, the frame fades out and the game begins

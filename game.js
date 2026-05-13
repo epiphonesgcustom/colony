@@ -1829,23 +1829,70 @@ document.addEventListener('DOMContentLoaded', function() {
   scaleGame();
   window.addEventListener('resize', scaleGame);
 
-  // Preload scene backgrounds and toggle images
+  // Preload scene backgrounds, toggle images, and all intro images
   var toPreload = [];
   Object.values(SCENES).forEach(function(sc) {
     toPreload.push(sc.bg);
     sc.toggles.forEach(function(t) { toPreload.push(t.src); });
   });
-  Promise.all(toPreload.map(loadImg)).then(function() {
-    runIntro(function() {
-      renderScene(state.scene);
-      renderInventory();
-      requestAnimationFrame(function() {
-        dom.sceneContainer.style.opacity = '1';
+  INTRO_SLIDES.forEach(function(s) { toPreload.push(s.img); });
+  toPreload.push(
+    'gfx/scenes/ExtremePower-logo.png',
+    'gfx/scenes/ColonyIslands.png',
+    'gfx/scenes/scene-intro-george.png'
+  );
+  var loadingScreen = document.getElementById('loading-screen');
+  var loadingBar    = document.getElementById('loading-bar');
+  var loadingLabel  = document.getElementById('loading-label');
+  var loadTotal = toPreload.length, loadDone = 0;
+
+  function onOneLoaded() {
+    loadDone++;
+    var pct = Math.round(loadDone / loadTotal * 100);
+    loadingBar.style.width  = pct + '%';
+    loadingLabel.textContent = loadDone + ' / ' + loadTotal;
+  }
+
+  Promise.all(toPreload.map(function(src) {
+    return loadImg(src).then(function(img) { onOneLoaded(); return img; });
+  })).then(function() {
+    // Loading done — prompt for tap (which also lets us request fullscreen)
+    loadingLabel.textContent = 'Tap to start';
+    loadingLabel.classList.add('ready');
+    loadingScreen.style.cursor = 'pointer';
+
+    function startGame() {
+      loadingScreen.removeEventListener('click', startGame);
+
+      // Request fullscreen — eliminates browser toolbar on mobile.
+      // Must be called inside a user gesture (this click qualifies).
+      var el = document.documentElement;
+      var fsPromise = el.requestFullscreen      ? el.requestFullscreen() :
+                      el.webkitRequestFullscreen ? el.webkitRequestFullscreen() :
+                      null;
+      Promise.resolve(fsPromise).catch(function() {}).then(function() {
+        // Lock to landscape on Android after entering fullscreen
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('landscape').catch(function() {});
+        }
+        loadingScreen.classList.add('fade-out');
         setTimeout(function() {
-          document.getElementById('inventory-bar').style.opacity = '1';
-        }, 500);
+          if (loadingScreen.parentNode) loadingScreen.parentNode.removeChild(loadingScreen);
+        }, 650);
+        runIntro(function() {
+          renderScene(state.scene);
+          renderInventory();
+          requestAnimationFrame(function() {
+            dom.sceneContainer.style.opacity = '1';
+            setTimeout(function() {
+              document.getElementById('inventory-bar').style.opacity = '1';
+            }, 500);
+          });
+        });
       });
-    });
+    }
+
+    loadingScreen.addEventListener('click', startGame);
   });
 
   // Capture click position before any hotspot handler fires
@@ -2578,12 +2625,17 @@ function runStorySlides(container, onComplete) {
       return;
     }
     var slide = INTRO_SLIDES[idx];
-    imgEl.src          = slide.img;
-    textEl.textContent = slide.text;
     imgEl.style.opacity  = '0';
     textEl.style.opacity = '0';
-    setTimeout(function() { imgEl.style.opacity  = '1'; }, 50);
-    setTimeout(function() { textEl.style.opacity = '1'; }, 1100);
+    textEl.textContent   = slide.text;
+
+    function fadeIn() {
+      setTimeout(function() { imgEl.style.opacity  = '1'; }, 50);
+      setTimeout(function() { textEl.style.opacity = '1'; }, 1100);
+    }
+    imgEl.onload = function() { imgEl.onload = null; fadeIn(); };
+    imgEl.src = slide.img;
+    if (imgEl.complete) { imgEl.onload = null; fadeIn(); }
   }
 
   function showFinal() {
@@ -2592,29 +2644,36 @@ function runStorySlides(container, onComplete) {
     textEl.style.opacity = '0';
     imgEl.style.opacity  = '0';
     setTimeout(function() {
+      imgEl.style.opacity = '0';
+
+      function showGeorge() {
+        imgEl.style.opacity = '1';
+        var finalEl = document.createElement('div');
+        finalEl.id = 'story-final';
+        finalEl.innerHTML =
+          '<em>George.</em>\n\n' +
+          "That's you.\n\n" +
+          "You probably had plans today.\n" +
+          "You're going to save The Colony Islands instead.\n\n" +
+          'Good luck.';
+        frame.appendChild(finalEl);
+        setTimeout(function() { finalEl.style.opacity = '1'; }, 200);
+
+        var finalHint = document.createElement('div');
+        finalHint.id = 'story-hint';
+        finalHint.textContent = 'click anywhere to start';
+        frame.appendChild(finalHint);
+
+        frame.addEventListener('click', function startGame() {
+          frame.removeEventListener('click', startGame);
+          frame.style.opacity = '0';
+          setTimeout(onComplete, 900);
+        });
+      }
+
+      imgEl.onload = function() { imgEl.onload = null; showGeorge(); };
       imgEl.src = 'gfx/scenes/scene-intro-george.png';
-      imgEl.style.opacity = '1';
-      var finalEl = document.createElement('div');
-      finalEl.id = 'story-final';
-      finalEl.innerHTML =
-        '<em>George.</em>\n\n' +
-        "That's you.\n\n" +
-        "You probably had plans today.\n" +
-        "You're going to save The Colony Islands instead.\n\n" +
-        'Good luck.';
-      frame.appendChild(finalEl);
-      setTimeout(function() { finalEl.style.opacity = '1'; }, 200);
-
-      var finalHint = document.createElement('div');
-      finalHint.id = 'story-hint';
-      finalHint.textContent = 'click anywhere to start';
-      frame.appendChild(finalHint);
-
-      frame.addEventListener('click', function startGame() {
-        frame.removeEventListener('click', startGame);
-        frame.style.opacity = '0';
-        setTimeout(onComplete, 900);
-      });
+      if (imgEl.complete) { imgEl.onload = null; showGeorge(); }
     }, 900);
   }
 
@@ -2643,7 +2702,7 @@ function runIntro(onComplete) {
   setTimeout(function() { logo.classList.add('visible'); }, 100);
 
   // Fire EP flash
-  setTimeout(function() { addEPFlash(logo); }, 1700);
+  setTimeout(function() { addEPFlash(logo, screen); }, 1700);
 
   // Fade out logo
   setTimeout(function() { logo.classList.remove('visible'); }, 4200);
@@ -2666,15 +2725,18 @@ function runIntro(onComplete) {
   }, 9200);
 }
 
-function addEPFlash(logoEl) {
-  var r    = logoEl.getBoundingClientRect();
-  var cx   = r.left + r.width  * 0.50;
-  var cy   = r.top  + r.height * 0.41;  // E-P junction is slightly above centre
+function addEPFlash(logoEl, container) {
+  // Convert logo centre from screen coords to unscaled game coords
+  var r        = logoEl.getBoundingClientRect();
+  var gameRect = dom.game.getBoundingClientRect();
+  var scale    = gameRect.width / GAME_W;
+  var cx = (r.left + r.width  * 0.50 - gameRect.left) / scale;
+  var cy = (r.top  + r.height * 0.41 - gameRect.top)  / scale;
 
-  // Screen-wide flicker
+  // Game-area flicker
   var flicker = document.createElement('div');
   flicker.id = 'intro-flicker';
-  document.body.appendChild(flicker);
+  container.appendChild(flicker);
   setTimeout(function() { if (flicker.parentNode) flicker.parentNode.removeChild(flicker); }, 300);
 
   // Radial glow
@@ -2684,7 +2746,7 @@ function addEPFlash(logoEl) {
   glow.style.top    = cy + 'px';
   glow.style.width  = '130px';
   glow.style.height = '130px';
-  document.body.appendChild(glow);
+  container.appendChild(glow);
 
   // Shockwave ring
   var ring = document.createElement('div');
@@ -2693,24 +2755,24 @@ function addEPFlash(logoEl) {
   ring.style.top    = cy + 'px';
   ring.style.width  = '100px';
   ring.style.height = '100px';
-  document.body.appendChild(ring);
+  container.appendChild(ring);
 
   // 8 sparks at 45° intervals
   for (var i = 0; i < 8; i++) {
     var angle = i * 45;
     var spark = document.createElement('div');
     spark.className = 'ep-spark';
-    spark.style.left             = cx + 'px';
-    spark.style.top              = cy + 'px';
-    spark.style.transform        = 'translate(-50%, -50%) rotate(' + angle + 'deg)';
-    spark.style.animationDelay   = (i * 30) + 'ms';
-    document.body.appendChild(spark);
+    spark.style.left           = cx + 'px';
+    spark.style.top            = cy + 'px';
+    spark.style.transform      = 'translate(-50%, -50%) rotate(' + angle + 'deg)';
+    spark.style.animationDelay = (i * 30) + 'ms';
+    container.appendChild(spark);
   }
 
   // Cleanup
   setTimeout(function() {
     [glow, ring].forEach(function(el) { if (el.parentNode) el.parentNode.removeChild(el); });
-    document.querySelectorAll('.ep-spark').forEach(function(el) { if (el.parentNode) el.parentNode.removeChild(el); });
+    container.querySelectorAll('.ep-spark').forEach(function(el) { if (el.parentNode) el.parentNode.removeChild(el); });
   }, 2000);
 }
 
