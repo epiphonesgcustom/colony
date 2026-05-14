@@ -306,13 +306,7 @@ polygon: [
 ],
         visible: function() { return true; },
         onClick: function() {
-          var hkIdx = state.inventory.indexOf('handkerchief');
-          if (hkIdx !== -1) {
-            state.inventory[hkIdx] = 'poisonHandkerchief';
-            renderInventory();
-            flyItemToInventory('poisonHandkerchief', lastClickPos.x, lastClickPos.y);
-            showMessage("You hold out the handkerchief. The snake leans forward - then, with great deliberation, drools a generous glob of venom directly onto the fabric. It settles back with the composed air of a professional. Your handkerchief is now thoroughly poisoned.", 6000);
-          } else if (state.inventory.includes('poisonHandkerchief')) {
+          if (state.inventory.includes('poisonHandkerchief')) {
             showMessage("The snake glances at your dripping handkerchief and gives you a slow, approving blink. Its work here is done. Yours, apparently, is not.", 4000);
           } else {
             showMessage("The snake regards you with calm, golden eyes. It waits. You wait. This continues for an uncomfortable amount of time before you mutually agree to drop the matter.", 4500);
